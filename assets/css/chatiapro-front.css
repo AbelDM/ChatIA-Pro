@@ -10,10 +10,21 @@
 	--ciap-border: #DCE5E2;
 	--ciap-text: #1B2A27;
 	--ciap-muted: #5A6E69;
+	--ciap-user-bg: #0F5C4D;
+	--ciap-user-text: #FFFFFF;
+	--ciap-bot-bg: #FFFFFF;
+	--ciap-bot-text: #1B2A27;
+	--ciap-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	--ciap-font-size: 14px;
+	--ciap-font-weight: 400;
 	--ciap-radius: 16px;
+	--ciap-bubble-radius: 14px;
+	--ciap-panel-width: 380px;
+	--ciap-launcher-size: 56px;
 	--ciap-shadow: 0 12px 32px rgba(15, 35, 30, 0.18);
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-	font-size: 14px;
+	font-family: var(--ciap-font-family);
+	font-size: var(--ciap-font-size);
+	font-weight: var(--ciap-font-weight);
 	line-height: 1.45;
 	color: var(--ciap-text);
 	box-sizing: border-box;
@@ -109,8 +120,8 @@
 
 /* Launcher button */
 .ciap-launcher {
-	width: 56px;
-	height: 56px;
+	width: var(--ciap-launcher-size);
+	height: var(--ciap-launcher-size);
 	border-radius: 50%;
 	border: 0;
 	background: linear-gradient(135deg, var(--ciap-primary), var(--ciap-secondary));
@@ -123,6 +134,12 @@
 	transition: transform 0.18s ease, box-shadow 0.18s ease;
 	padding: 0;
 	flex-shrink: 0;
+}
+
+.ciap-custom-icon {
+	object-fit: cover;
+	border-radius: 50%;
+	display: block;
 }
 
 .ciap-launcher:hover {
@@ -166,8 +183,8 @@
 
 .ciap-panel-floating {
 	position: fixed;
-	bottom: 84px;
-	width: 380px;
+	bottom: calc(var(--ciap-launcher-size) + 28px);
+	width: var(--ciap-panel-width);
 	max-width: calc(100vw - 32px);
 	height: min(600px, calc(100vh - 110px));
 	z-index: 100000;
@@ -303,20 +320,20 @@
 
 .ciap-msg-bubble {
 	padding: 10px 13px;
-	border-radius: 14px;
+	border-radius: var(--ciap-bubble-radius);
 	word-wrap: break-word;
 	overflow-wrap: anywhere;
 }
 
 .ciap-msg-user .ciap-msg-bubble {
-	background: var(--ciap-primary);
-	color: #FFFFFF;
+	background: var(--ciap-user-bg);
+	color: var(--ciap-user-text);
 	border-bottom-right-radius: 4px;
 }
 
 .ciap-msg-bot .ciap-msg-bubble {
-	background: var(--ciap-bg);
-	color: var(--ciap-text);
+	background: var(--ciap-bot-bg);
+	color: var(--ciap-bot-text);
 	border: 1px solid var(--ciap-border);
 	border-bottom-left-radius: 4px;
 }

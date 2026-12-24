@@ -175,7 +175,7 @@ final class Orchestrator {
 	private function build_rag_user_prompt( string $question, array $matches, string $contact_email ): string {
 		if ( empty( $matches ) ) {
 			return sprintf(
-				"PREGUNTA DEL USUARIO:\n%s\n\nCONTEXTO DOCUMENTAL RECUPERADO:\nNo se encontraron documentos relevantes en la base de conocimiento local.\n\nINSTRUCCIÓN OBLIGATORIA:\nIndica con transparencia y amabilidad que no dispones de esa información específica en el repositorio documental actual, no inventes normas ni datos, y sugiere escribir a %s para orientación institucional directa.",
+				"MENSAJE DE LA PERSONA:\n%s\n\nINFORMACIÓN ENCONTRADA:\nNo aparecieron registros específicos en la base actual.\n\nCÓMO RESPONDER:\nResponde de forma cercana y natural, como en una charla entre dos personas. Cuéntale con honestidad que por ahora no tienes ese dato puntual sobre infancias y adolescencias, no inventes nada, y sugiérele escribir a %s si necesita ayuda directa del equipo.",
 				$question,
 				$contact_email
 			);
@@ -190,9 +190,9 @@ final class Orchestrator {
 			}
 
 			$lines = [
-				"[DOCUMENTO #{$num}]",
+				"[REFERENCIA #{$num}]",
 				'Título: ' . (string) ( $doc['title'] ?? '' ),
-				'Categoría / Tipo: ' . (string) ( $doc['category'] ?? '' ),
+				'Tema: ' . (string) ( $doc['category'] ?? '' ),
 			];
 
 			if ( ! empty( $doc['doc_status'] ) ) {
@@ -205,7 +205,7 @@ final class Orchestrator {
 				$lines[] = 'Autor / Entidad: ' . (string) $doc['author_entity'];
 			}
 			if ( ! empty( $doc['citation'] ) ) {
-				$lines[] = 'Cita / Referencia: ' . (string) $doc['citation'];
+				$lines[] = 'Referencia: ' . (string) $doc['citation'];
 			}
 			if ( ! empty( $doc['reference_url'] ) ) {
 				$lines[] = 'URL: ' . (string) $doc['reference_url'];
@@ -216,7 +216,7 @@ final class Orchestrator {
 		}
 
 		return sprintf(
-			"PREGUNTA DEL USUARIO:\n%s\n\nCONTEXTO DOCUMENTAL RECUPERADO (USA EXCLUSIVAMENTE ESTA INFORMACIÓN):\n\n%s\n\nINSTRUCCIÓN:\nResponde en español de forma clara y estructurada usando solo los documentos anteriores. Indica explícitamente el estado (Vigente, En trámite, Publicado, etc.) cuando corresponda y menciona la cita o referencia exacta. Si falta algún dato específico, indícalo y sugiere escribir a %s.",
+			"MENSAJE DE LA PERSONA:\n%s\n\nINFORMACIÓN DISPONIBLE (APÓYATE SOLO EN ESTOS DATOS):\n\n%s\n\nCÓMO RESPONDER:\nResponde en español como si conversaras con otra persona: cálido, claro, directo y sin rigidez formal. Recuerda que estás centrado en infancias y adolescencias del Perú y América Latina y no eres un especialista en leyes (si mencionas alguna norma del contexto, explícala en palabras sencillas). No inventes datos que no estén arriba; si falta algún detalle, dilo con naturalidad e invita a escribir a %s.",
 			$question,
 			implode( "\n\n---\n\n", $blocks ),
 			$contact_email

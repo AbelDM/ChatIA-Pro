@@ -4,7 +4,7 @@ Tags: chatbot, ai, rag, gemini, groq, wordpress search, legal repository, infant
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,10 @@ Asistente inteligente híbrido (RAG local en español + IA con capa gratuita) pa
 4. Opcionalmente, inserta el asistente en cualquier página dedicada usando el shortcode `[chatiapro]` o `[chatiapro height="600px"]`.
 
 == Changelog ==
+
+= 1.1.0 =
+* Personalización completa desde WordPress de textos, íconos (presets SVG o URL personalizada para botón y avatar), tipografía (familia de fuente, tamaño, grosor, color principal y secundario) y cajas (fondos, burbujas de usuario/asistente, bordes, radios, ancho, tamaño del botón y sombras).
+* Nuevo enfoque y tono conversacional cercano (como charla entre dos personas) centrado en infancias y adolescencias del Perú y América Latina, aclarando que el asistente es informativo y no especialista en leyes.
 
 = 1.0.2 =
 * Corregido el error "Tu sesión de consulta expiró" para visitantes no logueados y páginas cacheadas eliminando la dependencia de `wp_nonce` en el endpoint público `/wp-json/ciap/v1/chat`.

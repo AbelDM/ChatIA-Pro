@@ -159,21 +159,65 @@ final class AdminMenu {
 		$this->assert_admin_post( 'ciap_save_general_nonce', 'ciap_save_general_action' );
 
 		$settings = $this->get_settings();
+		$fonts    = array_keys( Activator::get_font_families() );
+		$icons    = array_keys( Activator::get_icon_presets() );
+		$shadows  = array_keys( Activator::get_shadow_presets() );
+		$weights  = [ '400', '500', '600', '700' ];
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing
-		$settings['widget_enabled']         = ! empty( $_POST['widget_enabled'] );
-		$settings['bubble_enabled']         = ! empty( $_POST['bubble_enabled'] );
-		$settings['bubble_text']            = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['bubble_text'] ?? '¿Tienes alguna duda?' ) ) ), 0, 80 );
-		$settings['bubble_hide_mobile']     = ! empty( $_POST['bubble_hide_mobile'] );
-		$settings['assistant_name']         = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['assistant_name'] ?? 'Asistente INFANT' ) ) ), 0, 80 );
-		$settings['assistant_subtitle']     = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['assistant_subtitle'] ?? '' ) ) ), 0, 120 );
-		$settings['welcome_message']        = sanitize_textarea_field( wp_unslash( (string) ( $_POST['welcome_message'] ?? '' ) ) );
-		$settings['primary_color']          = sanitize_hex_color( wp_unslash( (string) ( $_POST['primary_color'] ?? '#0F5C4D' ) ) ) ?: '#0F5C4D';
-		$settings['secondary_color']        = sanitize_hex_color( wp_unslash( (string) ( $_POST['secondary_color'] ?? '#1B7A68' ) ) ) ?: '#1B7A68';
-		$position                           = sanitize_key( wp_unslash( (string) ( $_POST['position'] ?? 'bottom-right' ) ) );
-		$settings['position']               = in_array( $position, [ 'bottom-right', 'bottom-left' ], true ) ? $position : 'bottom-right';
-		$settings['disclaimer_text']        = sanitize_textarea_field( wp_unslash( (string) ( $_POST['disclaimer_text'] ?? '' ) ) );
-		$settings['contact_email']          = sanitize_email( wp_unslash( (string) ( $_POST['contact_email'] ?? 'comunicacion@infant.org.pe' ) ) ) ?: 'comunicacion@infant.org.pe';
+		// Widget y burbuja.
+		$settings['widget_enabled']     = ! empty( $_POST['widget_enabled'] );
+		$settings['bubble_enabled']     = ! empty( $_POST['bubble_enabled'] );
+		$settings['bubble_text']        = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['bubble_text'] ?? '¿Tienes alguna duda?' ) ) ), 0, 80 );
+		$settings['bubble_hide_mobile'] = ! empty( $_POST['bubble_hide_mobile'] );
+		$position                       = sanitize_key( wp_unslash( (string) ( $_POST['position'] ?? 'bottom-right' ) ) );
+		$settings['position']           = in_array( $position, [ 'bottom-right', 'bottom-left' ], true ) ? $position : 'bottom-right';
+
+		// Textos configurables.
+		$settings['assistant_name']     = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['assistant_name'] ?? 'Asistente INFANT' ) ) ), 0, 80 );
+		$settings['assistant_subtitle'] = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['assistant_subtitle'] ?? '' ) ) ), 0, 120 );
+		$settings['welcome_message']    = sanitize_textarea_field( wp_unslash( (string) ( $_POST['welcome_message'] ?? '' ) ) );
+		$settings['input_placeholder']  = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['input_placeholder'] ?? 'Escríbeme tu consulta aquí...' ) ) ), 0, 120 );
+		$settings['thinking_text']      = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['thinking_text'] ?? 'Un momento, estoy buscando esa info para ti...' ) ) ), 0, 120 );
+		$settings['sources_label']      = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['sources_label'] ?? 'Fuentes y lecturas relacionadas' ) ) ), 0, 80 );
+		$settings['view_source_text']   = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['view_source_text'] ?? 'Ver fuente' ) ) ), 0, 50 );
+		$settings['disclaimer_text']    = sanitize_textarea_field( wp_unslash( (string) ( $_POST['disclaimer_text'] ?? '' ) ) );
+		$settings['contact_email']      = sanitize_email( wp_unslash( (string) ( $_POST['contact_email'] ?? 'comunicacion@infant.org.pe' ) ) ) ?: 'comunicacion@infant.org.pe';
+
+		// Íconos configurables.
+		$launcher_icon                 = sanitize_key( wp_unslash( (string) ( $_POST['launcher_icon'] ?? 'chat' ) ) );
+		$avatar_icon                   = sanitize_key( wp_unslash( (string) ( $_POST['avatar_icon'] ?? 'smile' ) ) );
+		$settings['launcher_icon']     = in_array( $launcher_icon, $icons, true ) ? $launcher_icon : 'chat';
+		$settings['launcher_icon_url'] = esc_url_raw( wp_unslash( (string) ( $_POST['launcher_icon_url'] ?? '' ) ) );
+		$settings['avatar_icon']       = in_array( $avatar_icon, $icons, true ) ? $avatar_icon : 'smile';
+		$settings['avatar_icon_url']   = esc_url_raw( wp_unslash( (string) ( $_POST['avatar_icon_url'] ?? '' ) ) );
+
+		// Tipografía (fuente, tamaño, grosor, color).
+		$font_family                  = sanitize_key( wp_unslash( (string) ( $_POST['font_family'] ?? 'system' ) ) );
+		$font_weight                  = sanitize_text_field( wp_unslash( (string) ( $_POST['font_weight'] ?? '400' ) ) );
+		$settings['font_family']      = in_array( $font_family, $fonts, true ) ? $font_family : 'system';
+		$settings['font_size']        = max( 12, min( 20, (int) ( $_POST['font_size'] ?? 14 ) ) );
+		$settings['font_weight']      = in_array( $font_weight, $weights, true ) ? $font_weight : '400';
+		$settings['text_color']       = sanitize_hex_color( wp_unslash( (string) ( $_POST['text_color'] ?? '#1B2A27' ) ) ) ?: '#1B2A27';
+		$settings['muted_text_color'] = sanitize_hex_color( wp_unslash( (string) ( $_POST['muted_text_color'] ?? '#5A6E69' ) ) ) ?: '#5A6E69';
+
+		// Colores y dimensiones de cajas.
+		$settings['primary_color']     = sanitize_hex_color( wp_unslash( (string) ( $_POST['primary_color'] ?? '#0F5C4D' ) ) ) ?: '#0F5C4D';
+		$settings['secondary_color']   = sanitize_hex_color( wp_unslash( (string) ( $_POST['secondary_color'] ?? '#1B7A68' ) ) ) ?: '#1B7A68';
+		$settings['panel_bg_color']    = sanitize_hex_color( wp_unslash( (string) ( $_POST['panel_bg_color'] ?? '#FFFFFF' ) ) ) ?: '#FFFFFF';
+		$settings['messages_bg_color'] = sanitize_hex_color( wp_unslash( (string) ( $_POST['messages_bg_color'] ?? '#F4F7F6' ) ) ) ?: '#F4F7F6';
+		$settings['user_bubble_bg']    = sanitize_hex_color( wp_unslash( (string) ( $_POST['user_bubble_bg'] ?? '#0F5C4D' ) ) ) ?: '#0F5C4D';
+		$settings['user_bubble_text']  = sanitize_hex_color( wp_unslash( (string) ( $_POST['user_bubble_text'] ?? '#FFFFFF' ) ) ) ?: '#FFFFFF';
+		$settings['bot_bubble_bg']     = sanitize_hex_color( wp_unslash( (string) ( $_POST['bot_bubble_bg'] ?? '#FFFFFF' ) ) ) ?: '#FFFFFF';
+		$settings['bot_bubble_text']   = sanitize_hex_color( wp_unslash( (string) ( $_POST['bot_bubble_text'] ?? '#1B2A27' ) ) ) ?: '#1B2A27';
+		$settings['border_color']      = sanitize_hex_color( wp_unslash( (string) ( $_POST['border_color'] ?? '#DCE5E2' ) ) ) ?: '#DCE5E2';
+		$settings['panel_radius']      = max( 0, min( 28, (int) ( $_POST['panel_radius'] ?? 16 ) ) );
+		$settings['bubble_radius']     = max( 4, min( 24, (int) ( $_POST['bubble_radius'] ?? 14 ) ) );
+		$settings['panel_width']       = max( 320, min( 480, (int) ( $_POST['panel_width'] ?? 380 ) ) );
+		$settings['launcher_size']     = max( 48, min( 72, (int) ( $_POST['launcher_size'] ?? 56 ) ) );
+		$shadow_style                  = sanitize_key( wp_unslash( (string) ( $_POST['box_shadow_style'] ?? 'medium' ) ) );
+		$settings['box_shadow_style']  = in_array( $shadow_style, $shadows, true ) ? $shadow_style : 'medium';
+
 		$settings['keep_data_on_uninstall'] = ! empty( $_POST['keep_data_on_uninstall'] );
 
 		$raw_replies = sanitize_textarea_field( wp_unslash( (string) ( $_POST['quick_replies'] ?? '' ) ) );
@@ -189,7 +233,7 @@ final class AdminMenu {
 		// phpcs:enable
 
 		update_option( 'ciap_settings', $settings, false );
-		$this->redirect_with_notice( 'general', 'saved', __( 'Configuración general y apariencia guardada correctamente.', 'chatiapro' ) );
+		$this->redirect_with_notice( 'general', 'saved', __( 'Configuración general, textos, íconos, tipografía y cajas guardados correctamente.', 'chatiapro' ) );
 	}
 
 	/**

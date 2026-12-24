@@ -1,7 +1,7 @@
 <?php
 /**
- * Renderizador Frontend de ChatIA Pro: widget flotante, burbuja "¿Tienes alguna duda?"
- * y shortcode embebible `[chatiapro]`.
+ * Renderizador Frontend de ChatIA Pro: widget flotante, burbuja configurable,
+ * íconos personalizables, tipografía, cajas y shortcode embebible `[chatiapro]`.
  *
  * @package ChatIAPro\Frontend
  */
@@ -79,7 +79,7 @@ final class Widget {
 	}
 
 	/**
-	 * Encola los assets e inyecta la configuración segura hacia JS.
+	 * Encola los assets e inyecta la configuración hacia JS.
 	 *
 	 * @return void
 	 */
@@ -112,18 +112,18 @@ final class Widget {
 				'bubbleText'        => (string) $settings['bubble_text'],
 				'bubbleHideMobile'  => ! empty( $settings['bubble_hide_mobile'] ),
 				'i18n'              => [
-					'placeholder'    => __( 'Escribe tu consulta sobre INFANT o derechos...', 'chatiapro' ),
-					'send'           => __( 'Enviar', 'chatiapro' ),
-					'thinking'       => __( 'Consultando repositorio documental...', 'chatiapro' ),
-					'openChat'       => __( 'Abrir asistente virtual', 'chatiapro' ),
-					'closeChat'      => __( 'Cerrar asistente', 'chatiapro' ),
-					'resetChat'      => __( 'Reiniciar conversación', 'chatiapro' ),
-					'closeBubble'    => __( 'Cerrar mensaje', 'chatiapro' ),
-					'viewSource'     => __( 'Ver documento', 'chatiapro' ),
-					'sourcesLabel'   => __( 'Fuentes consultadas', 'chatiapro' ),
-					'networkError'   => __( 'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo nuevamente.', 'chatiapro' ),
-					'genericError'   => __( 'Ocurrió un inconveniente al procesar tu consulta. Inténtalo nuevamente.', 'chatiapro' ),
-					'statusPrefix'   => __( 'Estado:', 'chatiapro' ),
+					'placeholder'  => (string) ( $settings['input_placeholder'] ?: __( 'Escríbeme tu consulta aquí...', 'chatiapro' ) ),
+					'send'         => __( 'Enviar', 'chatiapro' ),
+					'thinking'     => (string) ( $settings['thinking_text'] ?: __( 'Un momento, estoy buscando esa info para ti...', 'chatiapro' ) ),
+					'openChat'     => __( 'Abrir asistente virtual', 'chatiapro' ),
+					'closeChat'    => __( 'Cerrar asistente', 'chatiapro' ),
+					'resetChat'    => __( 'Reiniciar conversación', 'chatiapro' ),
+					'closeBubble'  => __( 'Cerrar mensaje', 'chatiapro' ),
+					'viewSource'   => (string) ( $settings['view_source_text'] ?: __( 'Ver fuente', 'chatiapro' ) ),
+					'sourcesLabel' => (string) ( $settings['sources_label'] ?: __( 'Fuentes y lecturas relacionadas', 'chatiapro' ) ),
+					'networkError' => __( 'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo nuevamente.', 'chatiapro' ),
+					'genericError' => __( 'Ocurrió un inconveniente al procesar tu consulta. Inténtalo nuevamente.', 'chatiapro' ),
+					'statusPrefix' => __( 'Estado:', 'chatiapro' ),
 				],
 			]
 		);
@@ -148,12 +148,10 @@ final class Widget {
 
 		$this->enqueue_assets();
 
-		$position         = 'bottom-left' === (string) $settings['position'] ? 'ciap-pos-left' : 'ciap-pos-right';
-		$primary_color    = $this->sanitize_hex( (string) $settings['primary_color'], '#0F5C4D' );
-		$secondary_color  = $this->sanitize_hex( (string) $settings['secondary_color'], '#1B7A68' );
-		$bubble_enabled   = ! empty( $settings['bubble_enabled'] ) && '' !== trim( (string) $settings['bubble_text'] );
-		$bubble_hide_mob  = ! empty( $settings['bubble_hide_mobile'] ) ? ' ciap-bubble-hide-mobile' : '';
-		$inline_css_vars  = sprintf( '--ciap-primary:%s;--ciap-secondary:%s;', $primary_color, $secondary_color );
+		$position        = 'bottom-left' === (string) $settings['position'] ? 'ciap-pos-left' : 'ciap-pos-right';
+		$bubble_enabled  = ! empty( $settings['bubble_enabled'] ) && '' !== trim( (string) $settings['bubble_text'] );
+		$bubble_hide_mob = ! empty( $settings['bubble_hide_mobile'] ) ? ' ciap-bubble-hide-mobile' : '';
+		$inline_css_vars = $this->build_css_vars( $settings );
 		?>
 		<div
 			id="ciap-floating-root"
@@ -188,9 +186,15 @@ final class Widget {
 				aria-controls="ciap-floating-panel"
 				aria-label="<?php esc_attr_e( 'Abrir asistente ChatIA Pro', 'chatiapro' ); ?>"
 			>
-				<svg class="ciap-icon-chat" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-				</svg>
+				<?php
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo $this->render_icon_markup(
+					(string) ( $settings['launcher_icon'] ?? 'chat' ),
+					(string) ( $settings['launcher_icon_url'] ?? '' ),
+					26,
+					'ciap-icon-chat'
+				);
+				?>
 				<svg class="ciap-icon-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<line x1="18" y1="6" x2="6" y2="18"/>
 					<line x1="6" y1="6" x2="18" y2="18"/>
@@ -230,21 +234,14 @@ final class Widget {
 
 		$this->enqueue_assets();
 
-		$primary_color   = $this->sanitize_hex( (string) $settings['primary_color'], '#0F5C4D' );
-		$secondary_color = $this->sanitize_hex( (string) $settings['secondary_color'], '#1B7A68' );
-		$height          = preg_match( '/^\d+(px|vh|dvh|rem|em)$/', trim( (string) $atts['height'] ) )
+		$height = preg_match( '/^\d+(px|vh|dvh|rem|em)$/', trim( (string) $atts['height'] ) )
 			? trim( (string) $atts['height'] )
 			: '560px';
 
 		$override_settings                   = $settings;
 		$override_settings['assistant_name'] = sanitize_text_field( (string) $atts['title'] );
 
-		$style = sprintf(
-			'--ciap-primary:%s;--ciap-secondary:%s;--ciap-inline-height:%s;',
-			$primary_color,
-			$secondary_color,
-			$height
-		);
+		$style = $this->build_css_vars( $override_settings ) . sprintf( '--ciap-inline-height:%s;', $height );
 
 		ob_start();
 		?>
@@ -272,16 +269,20 @@ final class Widget {
 	 * @return void
 	 */
 	private function render_chat_inner_markup( array $settings, bool $is_floating ): void {
+		$placeholder = (string) ( $settings['input_placeholder'] ?: __( 'Escríbeme tu consulta aquí...', 'chatiapro' ) );
 		?>
 		<header class="ciap-header">
 			<div class="ciap-header-brand">
 				<span class="ciap-avatar" aria-hidden="true">
-					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M12 2a7 7 0 0 1 7 7v4a7 7 0 0 1-14 0V9a7 7 0 0 1 7-7z"/>
-						<circle cx="9.5" cy="11" r="1"/>
-						<circle cx="14.5" cy="11" r="1"/>
-						<path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
-					</svg>
+					<?php
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo $this->render_icon_markup(
+						(string) ( $settings['avatar_icon'] ?? 'smile' ),
+						(string) ( $settings['avatar_icon_url'] ?? '' ),
+						20,
+						'ciap-avatar-svg'
+					);
+					?>
 				</span>
 				<div class="ciap-header-text">
 					<h2 class="ciap-title"><?php echo esc_html( (string) $settings['assistant_name'] ); ?></h2>
@@ -337,8 +338,8 @@ final class Widget {
 					name="question"
 					rows="1"
 					maxlength="500"
-					placeholder="<?php esc_attr_e( 'Escribe tu consulta aquí...', 'chatiapro' ); ?>"
-					aria-label="<?php esc_attr_e( 'Escribe tu consulta', 'chatiapro' ); ?>"
+					placeholder="<?php echo esc_attr( $placeholder ); ?>"
+					aria-label="<?php echo esc_attr( $placeholder ); ?>"
 					required
 					data-ciap-input
 				></textarea>
@@ -359,6 +360,111 @@ final class Widget {
 			<?php endif; ?>
 		</form>
 		<?php
+	}
+
+	/**
+	 * Genera las variables CSS dinámicas para tipografía, colores y cajas.
+	 *
+	 * @param array<string, mixed> $settings Configuración combinada.
+	 * @return string
+	 */
+	private function build_css_vars( array $settings ): string {
+		$font_stacks = [
+			'system'    => '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif',
+			'inherit'   => 'inherit',
+			'inter'     => '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+			'poppins'   => '"Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+			'nunito'    => '"Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+			'roboto'    => '"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+			'open_sans' => '"Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+			'georgia'   => 'Georgia, "Times New Roman", serif',
+		];
+
+		$shadows = [
+			'soft'   => '0 6px 18px rgba(15, 35, 30, 0.10)',
+			'medium' => '0 12px 32px rgba(15, 35, 30, 0.18)',
+			'strong' => '0 18px 44px rgba(15, 35, 30, 0.28)',
+			'none'   => 'none',
+		];
+
+		$font_key   = (string) ( $settings['font_family'] ?? 'system' );
+		$shadow_key = (string) ( $settings['box_shadow_style'] ?? 'medium' );
+		$font_size  = max( 12, min( 20, (int) ( $settings['font_size'] ?? 14 ) ) );
+		$weight     = in_array( (string) ( $settings['font_weight'] ?? '400' ), [ '400', '500', '600', '700' ], true )
+			? (string) $settings['font_weight']
+			: '400';
+
+		$vars = [
+			'--ciap-primary'       => $this->sanitize_hex( (string) ( $settings['primary_color'] ?? '' ), '#0F5C4D' ),
+			'--ciap-secondary'     => $this->sanitize_hex( (string) ( $settings['secondary_color'] ?? '' ), '#1B7A68' ),
+			'--ciap-bg'            => $this->sanitize_hex( (string) ( $settings['panel_bg_color'] ?? '' ), '#FFFFFF' ),
+			'--ciap-surface'       => $this->sanitize_hex( (string) ( $settings['messages_bg_color'] ?? '' ), '#F4F7F6' ),
+			'--ciap-border'        => $this->sanitize_hex( (string) ( $settings['border_color'] ?? '' ), '#DCE5E2' ),
+			'--ciap-text'          => $this->sanitize_hex( (string) ( $settings['text_color'] ?? '' ), '#1B2A27' ),
+			'--ciap-muted'         => $this->sanitize_hex( (string) ( $settings['muted_text_color'] ?? '' ), '#5A6E69' ),
+			'--ciap-user-bg'       => $this->sanitize_hex( (string) ( $settings['user_bubble_bg'] ?? '' ), '#0F5C4D' ),
+			'--ciap-user-text'     => $this->sanitize_hex( (string) ( $settings['user_bubble_text'] ?? '' ), '#FFFFFF' ),
+			'--ciap-bot-bg'        => $this->sanitize_hex( (string) ( $settings['bot_bubble_bg'] ?? '' ), '#FFFFFF' ),
+			'--ciap-bot-text'      => $this->sanitize_hex( (string) ( $settings['bot_bubble_text'] ?? '' ), '#1B2A27' ),
+			'--ciap-font-family'   => $font_stacks[ $font_key ] ?? $font_stacks['system'],
+			'--ciap-font-size'     => $font_size . 'px',
+			'--ciap-font-weight'   => $weight,
+			'--ciap-radius'        => max( 0, min( 28, (int) ( $settings['panel_radius'] ?? 16 ) ) ) . 'px',
+			'--ciap-bubble-radius' => max( 4, min( 24, (int) ( $settings['bubble_radius'] ?? 14 ) ) ) . 'px',
+			'--ciap-panel-width'   => max( 320, min( 480, (int) ( $settings['panel_width'] ?? 380 ) ) ) . 'px',
+			'--ciap-launcher-size' => max( 48, min( 72, (int) ( $settings['launcher_size'] ?? 56 ) ) ) . 'px',
+			'--ciap-shadow'        => $shadows[ $shadow_key ] ?? $shadows['medium'],
+		];
+
+		$out = '';
+		foreach ( $vars as $prop => $val ) {
+			$out .= $prop . ':' . $val . ';';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Devuelve el SVG o imagen personalizada del ícono elegido.
+	 *
+	 * @param string $preset      Nombre del preset o `custom_url`.
+	 * @param string $custom_url  URL opcional para ícono personalizado.
+	 * @param int    $size        Tamaño en píxeles.
+	 * @param string $extra_class Clase CSS del elemento.
+	 * @return string
+	 */
+	private function render_icon_markup( string $preset, string $custom_url, int $size, string $extra_class ): string {
+		if ( 'custom_url' === $preset && '' !== trim( $custom_url ) ) {
+			$safe_url = esc_url( $custom_url );
+			if ( '' !== $safe_url ) {
+				return sprintf(
+					'<img src="%s" alt="" width="%d" height="%d" class="%s ciap-custom-icon" loading="lazy" decoding="async" aria-hidden="true" />',
+					$safe_url,
+					$size,
+					$size,
+					esc_attr( $extra_class )
+				);
+			}
+		}
+
+		$paths = [
+			'chat'    => '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+			'smile'   => '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+			'heart'   => '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+			'sparkle' => '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/>',
+			'book'    => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+			'headset' => '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+		];
+
+		$inner = $paths[ $preset ] ?? $paths['chat'];
+
+		return sprintf(
+			'<svg class="%s" viewBox="0 0 24 24" width="%d" height="%d" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>',
+			esc_attr( $extra_class ),
+			$size,
+			$size,
+			$inner
+		);
 	}
 
 	/**

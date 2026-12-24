@@ -251,7 +251,7 @@ final class RagSearch {
 
 		if ( empty( $matches ) ) {
 			return sprintf(
-				"No encontré un documento o registro específico en nuestra base de conocimiento que responda con precisión a \"%s\".\n\nPara recibir orientación institucional directa o solicitar información sobre un documento específico, puedes escribir a %s.",
+				"Por ahora no encontré información específica sobre \"%s\" en los contenidos que tengo a mano.\n\nSi quieres, puedes contarme un poco más o escribir directamente a %s para que el equipo te ayude personalmente.",
 				sanitize_text_field( $query ),
 				$contact_email
 			);
@@ -261,35 +261,24 @@ final class RagSearch {
 		$parts   = [];
 
 		$header = (string) ( $primary['title'] ?? '' );
-		$meta   = [];
-		if ( ! empty( $primary['category'] ) ) {
-			$meta[] = (string) $primary['category'];
-		}
-		if ( ! empty( $primary['doc_status'] ) ) {
-			$meta[] = 'Estado: ' . (string) $primary['doc_status'];
-		}
-		if ( ! empty( $primary['doc_year'] ) ) {
-			$meta[] = 'Año: ' . (string) $primary['doc_year'];
-		}
-
 		if ( '' !== $header ) {
-			$parts[] = '**' . $header . '**' . ( ! empty( $meta ) ? ' (' . implode( ' · ', $meta ) . ')' : '' );
+			$parts[] = '¡Claro! Te cuento sobre **' . $header . '**:';
 		}
 
 		$clean_body = trim( wp_strip_all_tags( (string) ( $primary['content'] ?? '' ) ) );
 		$parts[]    = $this->make_excerpt( $clean_body, 950 );
 
-		if ( ! empty( $primary['citation'] ) || ! empty( $primary['author_entity'] ) ) {
+		if ( ! empty( $primary['citation'] ) || ! empty( $primary['doc_year'] ) ) {
 			$ref_bits = array_filter(
 				[
 					(string) ( $primary['citation'] ?? '' ),
-					(string) ( $primary['author_entity'] ?? '' ),
+					! empty( $primary['doc_year'] ) ? (string) $primary['doc_year'] : '',
 				]
 			);
-			$parts[] = 'Fuente: ' . implode( ' — ', $ref_bits ) . '.';
+			$parts[] = 'Si quieres revisar el origen de este dato, viene de: ' . implode( ' · ', $ref_bits ) . '.';
 		}
 
-		// Si existen otros documentos muy relacionados, ofrecer resumen breve complementario.
+		// Si existen otros contenidos muy relacionados, ofrecer sugerencia conversacional.
 		if ( count( $matches ) > 1 ) {
 			$related_lines = [];
 			$top_score     = (float) ( $primary['score'] ?? 1.0 );
@@ -300,18 +289,11 @@ final class RagSearch {
 					continue;
 				}
 
-				$rel_meta = array_filter(
-					[
-						(string) ( $rel['doc_status'] ?? '' ),
-						(string) ( $rel['doc_year'] ?? '' ),
-					]
-				);
-				$suffix   = ! empty( $rel_meta ) ? ' (' . implode( ', ', $rel_meta ) . ')' : '';
-				$related_lines[] = '• ' . (string) $rel['title'] . $suffix;
+				$related_lines[] = '• ' . (string) $rel['title'];
 			}
 
 			if ( ! empty( $related_lines ) ) {
-				$parts[] = "También puede interesarte:\n" . implode( "\n", $related_lines );
+				$parts[] = "Por si te interesa seguir conversando sobre esto, también tengo info de:\n" . implode( "\n", $related_lines );
 			}
 		}
 

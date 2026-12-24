@@ -83,10 +83,28 @@ final class Activator {
 
 		// Migrar modelos Gemini obsoletos (que devuelven 404 en Google AI Studio) a gemini-3.5-flash-lite.
 		$settings = get_option( 'ciap_settings', null );
-		if ( is_array( $settings ) && isset( $settings['ai_model'] ) ) {
-			$obsolete_models = [ 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.0-flash-lite' ];
-			if ( in_array( (string) $settings['ai_model'], $obsolete_models, true ) ) {
-				$settings['ai_model'] = 'gemini-3.5-flash-lite';
+		if ( is_array( $settings ) ) {
+			$dirty = false;
+
+			if ( isset( $settings['ai_model'] ) ) {
+				$obsolete_models = [ 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.0-flash-lite' ];
+				if ( in_array( (string) $settings['ai_model'], $obsolete_models, true ) ) {
+					$settings['ai_model'] = 'gemini-3.5-flash-lite';
+					$dirty                = true;
+				}
+			}
+
+			// Actualizar el System Prompt formal inicial si nunca fue personalizado por el administrador.
+			if (
+				isset( $settings['system_prompt'] )
+				&& str_starts_with( trim( (string) $settings['system_prompt'] ), 'Eres el asistente documental oficial de INFANT Perú' )
+			) {
+				$defaults                  = self::get_default_options();
+				$settings['system_prompt'] = $defaults['system_prompt'];
+				$dirty                     = true;
+			}
+
+			if ( $dirty ) {
 				update_option( 'ciap_settings', $settings, false );
 			}
 		}
@@ -207,6 +225,55 @@ final class Activator {
 	}
 
 	/**
+	 * Devuelve el catálogo de familias tipográficas disponibles para el widget.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function get_font_families(): array {
+		return [
+			'system'     => __( 'Sistema (Nativa ultra rápida)', 'chatiapro' ),
+			'inherit'    => __( 'Heredar fuente del tema WordPress', 'chatiapro' ),
+			'inter'      => 'Inter / Sans-serif moderna',
+			'poppins'    => 'Poppins / Redondeada amigable',
+			'nunito'     => 'Nunito / Cercana y cálida',
+			'roboto'     => 'Roboto / Limpia y neutral',
+			'open_sans'  => 'Open Sans / Editorial legible',
+			'georgia'    => 'Georgia / Serif clásica',
+		];
+	}
+
+	/**
+	 * Devuelve los íconos SVG predefinidos para el botón flotante y avatar.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function get_icon_presets(): array {
+		return [
+			'chat'       => __( 'Burbuja de conversación', 'chatiapro' ),
+			'smile'      => __( 'Rostro amigable', 'chatiapro' ),
+			'heart'      => __( 'Corazón (Pedagogía de la Ternura)', 'chatiapro' ),
+			'sparkle'    => __( 'Estrella / Asistente IA', 'chatiapro' ),
+			'book'       => __( 'Libro / Biblioteca', 'chatiapro' ),
+			'headset'    => __( 'Atención / Orientación', 'chatiapro' ),
+			'custom_url' => __( 'Imagen o SVG personalizado (URL)', 'chatiapro' ),
+		];
+	}
+
+	/**
+	 * Devuelve los estilos de sombra disponibles para las cajas del widget.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function get_shadow_presets(): array {
+		return [
+			'soft'   => __( 'Suave', 'chatiapro' ),
+			'medium' => __( 'Media (Recomendada)', 'chatiapro' ),
+			'strong' => __( 'Pronunciada', 'chatiapro' ),
+			'none'   => __( 'Sin sombra (Plano)', 'chatiapro' ),
+		];
+	}
+
+	/**
 	 * Devuelve la configuración inicial por defecto de ChatIA Pro.
 	 *
 	 * @return array<string, mixed>
@@ -215,38 +282,69 @@ final class Activator {
 		$default_system_prompt = implode(
 			"\n",
 			[
-				'Eres el asistente documental oficial de INFANT Perú (Instituto de Formación para Adolescentes y Niños Trabajadores) especializado en infancia, adolescencia, derechos de niñas, niños y adolescentes, instrumentos jurídicos nacionales e internacionales, proyectos de ley, dictámenes, investigaciones, tesis y contenido público del sitio web.',
-				'Reglas estrictas de precisión:',
-				'1. Responde EXCLUSIVAMENTE con base en los fragmentos documentales proporcionados en el contexto.',
-				'2. NUNCA inventes números de ley, artículos, proyectos de ley, dictámenes, autores, cifras, fechas ni URLs.',
-				'3. Diferencia claramente entre normas vigentes (leyes, tratados, decretos) e iniciativas en trámite (proyectos de ley o dictámenes) indicando su estado y año cuando figuren en el contexto.',
-				'4. Cita siempre la referencia o fuente exacta al final de cada punto relevante.',
-				'5. Si la información solicitada no se encuentra en el contexto proporcionado, indícalo con total transparencia y sugiere escribir a comunicacion@infant.org.pe para orientación directa.',
-				'6. Mantén un tono claro, respetuoso, empático y en español.',
+				'Eres un asistente cercano y amigable de INFANT Perú, enfocado en compartir información relevante, útil y clara sobre infancias y adolescencias en el Perú y América Latina (derechos, participación, protagonismo infantil, Pedagogía de la Ternura, investigaciones, noticias, iniciativas y contexto regional).',
+				'Cómo debes conversar:',
+				'1. Habla de forma natural, cálida y sencilla, como en una conversación cercana entre dos personas. Evita el lenguaje rígido, burocrático o excesivamente académico.',
+				'2. NO eres un abogado ni un especialista en leyes: si alguien hace una consulta jurídica compleja, explica en palabras simples lo que figura en el contexto y aclara con amabilidad que tu orientación es informativa y no reemplaza asesoría legal especializada.',
+				'3. Usa ÚNICAMENTE la información de los fragmentos proporcionados en el contexto. NUNCA inventes datos, cifras, leyes, proyectos, autores, fechas ni enlaces.',
+				'4. Menciona de forma natural de dónde viene la información (por ejemplo, el título, año o si algo está vigente o en trámite) sin que suene a informe técnico frío.',
+				'5. Si lo que te preguntan no aparece en la información disponible, dilo con honestidad y calidez, e invita a escribir a comunicacion@infant.org.pe para que el equipo pueda ayudar directamente.',
+				'6. Responde siempre en español con empatía, claridad y cercanía.',
 			]
 		);
 
 		return [
-			// Pestaña 1: General y Apariencia.
+			// Pestaña 1: General, Textos, Íconos, Tipografía y Cajas.
 			'widget_enabled'         => true,
 			'bubble_enabled'         => true,
-			'bubble_text'            => '¿Tienes alguna duda?',
+			'bubble_text'            => '¿Conversamos? ¿Tienes alguna duda?',
 			'bubble_hide_mobile'     => false,
 			'assistant_name'         => 'Asistente INFANT',
-			'assistant_subtitle'     => 'Orientación documental sobre infancia y adolescencia',
-			'welcome_message'        => '¡Hola! Soy el asistente de INFANT Perú. Puedo ayudarte con información institucional, instrumentos jurídicos sobre infancia y adolescencia, proyectos de ley, investigaciones, tesis y noticias del sitio. ¿En qué te ayudo hoy?',
-			'primary_color'          => '#0F5C4D',
-			'secondary_color'        => '#1B7A68',
+			'assistant_subtitle'     => 'Charlemos sobre infancias y adolescencias en Perú y Latinoamérica',
+			'welcome_message'        => '¡Hola! Qué gusto saludarte. Estoy aquí para conversar contigo y compartir información sobre infancias y adolescencias en el Perú y América Latina, el trabajo de INFANT, noticias y lecturas útiles. ¿Sobre qué te gustaría hablar hoy?',
+			'input_placeholder'      => 'Escríbeme tu consulta aquí...',
+			'thinking_text'          => 'Un momento, estoy buscando esa info para ti...',
+			'sources_label'          => 'Fuentes y lecturas relacionadas',
+			'view_source_text'       => 'Ver fuente',
 			'position'               => 'bottom-right',
-			'disclaimer_text'        => 'Orientación informativa basada en el repositorio documental. No sustituye asesoría legal personalizada.',
+			'disclaimer_text'        => 'Esta conversación es informativa sobre infancias y adolescencias; no soy especialista en leyes ni reemplazo asesoría legal.',
 			'contact_email'          => 'comunicacion@infant.org.pe',
 			'quick_replies'          => [
-				'¿Qué es INFANT Perú?',
-				'Instrumentos jurídicos sobre infancia',
-				'Ley N° 30403 contra el castigo físico',
-				'¿Cómo contactar o denunciar?',
+				'¿Qué hace INFANT Perú?',
+				'¿Qué es la Pedagogía de la Ternura?',
+				'Derechos de niñas, niños y adolescentes',
+				'¿Dónde pedir ayuda o contactar?',
 			],
 			'keep_data_on_uninstall' => false,
+
+			// Íconos configurables.
+			'launcher_icon'          => 'chat',
+			'launcher_icon_url'      => '',
+			'avatar_icon'            => 'smile',
+			'avatar_icon_url'        => '',
+
+			// Tipografía configurable (fuente, color, tamaño, grosor).
+			'font_family'            => 'system',
+			'font_size'              => 14,
+			'font_weight'            => '400',
+			'text_color'             => '#1B2A27',
+			'muted_text_color'       => '#5A6E69',
+
+			// Colores y cajas configurables.
+			'primary_color'          => '#0F5C4D',
+			'secondary_color'        => '#1B7A68',
+			'panel_bg_color'         => '#FFFFFF',
+			'messages_bg_color'      => '#F4F7F6',
+			'user_bubble_bg'         => '#0F5C4D',
+			'user_bubble_text'       => '#FFFFFF',
+			'bot_bubble_bg'          => '#FFFFFF',
+			'bot_bubble_text'        => '#1B2A27',
+			'border_color'           => '#DCE5E2',
+			'panel_radius'           => 16,
+			'bubble_radius'          => 14,
+			'panel_width'            => 380,
+			'launcher_size'          => 56,
+			'box_shadow_style'       => 'medium',
 
 			// Pestaña 2: Motor IA y APIs.
 			'engine_mode'            => 'local',
@@ -254,7 +352,7 @@ final class Activator {
 			'api_key_encrypted'      => '',
 			'ai_model'               => 'gemini-3.5-flash-lite',
 			'custom_endpoint'        => '',
-			'temperature'            => 0.2,
+			'temperature'            => 0.45,
 			'max_tokens'             => 750,
 			'rag_top_k'              => 4,
 			'system_prompt'          => $default_system_prompt,
