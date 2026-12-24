@@ -208,7 +208,7 @@ final class AdminMenu {
 
 		$settings['engine_mode']     = in_array( $mode, [ 'local', 'ai_rag' ], true ) ? $mode : 'local';
 		$settings['ai_provider']     = in_array( $provider, [ 'gemini', 'groq', 'custom' ], true ) ? $provider : 'gemini';
-		$settings['ai_model']        = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['ai_model'] ?? 'gemini-2.0-flash' ) ) ), 0, 120 );
+		$settings['ai_model']        = mb_substr( sanitize_text_field( wp_unslash( (string) ( $_POST['ai_model'] ?? 'gemini-3.5-flash-lite' ) ) ), 0, 120 );
 		$settings['custom_endpoint'] = esc_url_raw( wp_unslash( (string) ( $_POST['custom_endpoint'] ?? '' ) ) );
 		$settings['temperature']     = max( 0.0, min( 1.0, (float) ( $_POST['temperature'] ?? 0.2 ) ) );
 		$settings['max_tokens']      = max( 100, min( 4096, (int) ( $_POST['max_tokens'] ?? 750 ) ) );

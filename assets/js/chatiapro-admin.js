@@ -15,6 +15,7 @@
 		const customRow = document.getElementById('ciap-custom-endpoint-row');
 		const presetSel = document.getElementById('ciap_model_preset');
 		const modelInput = document.getElementById('ciap_ai_model');
+		const modelDatalist = document.getElementById('ciap_model_datalist');
 		const testBtn = document.getElementById('ciap-test-connection-btn');
 		const resultBox = document.getElementById('ciap-test-connection-result');
 
@@ -24,19 +25,34 @@
 				if (customRow) {
 					customRow.style.display = prov === 'custom' ? '' : 'none';
 				}
-				if (presetSel && cfg.recommendedModels && cfg.recommendedModels[prov]) {
+				if (cfg.recommendedModels && cfg.recommendedModels[prov]) {
 					const models = cfg.recommendedModels[prov];
-					presetSel.innerHTML = '<option value="">— Seleccionar modelo recomendado —</option>';
 					const keys = Object.keys(models);
-					keys.forEach(function (id) {
-						const opt = document.createElement('option');
-						opt.value = id;
-						opt.textContent = models[id];
-						presetSel.appendChild(opt);
-					});
+
+					if (presetSel) {
+						presetSel.innerHTML = '<option value="">— Seleccionar modelo recomendado —</option>';
+						keys.forEach(function (id) {
+							const opt = document.createElement('option');
+							opt.value = id;
+							opt.textContent = models[id];
+							presetSel.appendChild(opt);
+						});
+					}
+
+					if (modelDatalist) {
+						modelDatalist.innerHTML = '';
+						keys.forEach(function (id) {
+							const opt = document.createElement('option');
+							opt.value = id;
+							opt.textContent = models[id];
+							modelDatalist.appendChild(opt);
+						});
+					}
+
 					if (modelInput && keys.length > 0) {
 						modelInput.value = keys[0];
-						presetSel.value = keys[0];
+						modelInput.placeholder = keys[0];
+						if (presetSel) presetSel.value = keys[0];
 					}
 				}
 			});
@@ -47,6 +63,13 @@
 				if (presetSel.value) {
 					modelInput.value = presetSel.value;
 				}
+			});
+			modelInput.addEventListener('input', function () {
+				const val = modelInput.value.trim();
+				const hasMatch = Array.from(presetSel.options).some(function (opt) {
+					return opt.value === val;
+				});
+				presetSel.value = hasMatch ? val : '';
 			});
 		}
 

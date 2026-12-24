@@ -98,7 +98,7 @@ $curr_provider = (string) ( $settings['ai_provider'] ?? 'gemini' );
 		</tr>
 
 		<tr>
-			<th scope="row"><label for="ciap_ai_model"><?php esc_html_e( 'Modelo de IA', 'chatiapro' ); ?></label></th>
+			<th scope="row"><label for="ciap_ai_model"><?php esc_html_e( 'Modelo de IA / Modelo personalizado', 'chatiapro' ); ?></label></th>
 			<td>
 				<div class="ciap-inline-fields">
 					<select id="ciap_model_preset" class="regular-text" aria-label="<?php esc_attr_e( 'Modelos recomendados', 'chatiapro' ); ?>">
@@ -113,12 +113,20 @@ $curr_provider = (string) ( $settings['ai_provider'] ?? 'gemini' );
 						type="text"
 						id="ciap_ai_model"
 						name="ai_model"
+						list="ciap_model_datalist"
 						class="regular-text"
 						value="<?php echo esc_attr( (string) $settings['ai_model'] ); ?>"
-						placeholder="gemini-2.0-flash"
+						placeholder="gemini-3.5-flash-lite"
 					/>
+					<datalist id="ciap_model_datalist">
+						<?php foreach ( ( $models_map[ $curr_provider ] ?? [] ) as $m_id => $m_label ) : ?>
+							<option value="<?php echo esc_attr( $m_id ); ?>"><?php echo esc_html( $m_label ); ?></option>
+						<?php endforeach; ?>
+					</datalist>
 				</div>
-				<p class="description"><?php esc_html_e( 'Puedes elegir un modelo recomendado o escribir cualquier ID de modelo soportado por el proveedor.', 'chatiapro' ); ?></p>
+				<p class="description">
+					<?php esc_html_e( 'Elige un modelo recomendado o escribe directamente cualquier ID de modelo personalizado (ej.: gemini-3.5-flash-lite, gemini-3.8-flash) sin editar código.', 'chatiapro' ); ?>
+				</p>
 			</td>
 		</tr>
 

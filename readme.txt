@@ -4,7 +4,7 @@ Tags: chatbot, ai, rag, gemini, groq, wordpress search, legal repository, infant
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,12 @@ Asistente inteligente híbrido (RAG local en español + IA con capa gratuita) pa
 4. Opcionalmente, inserta el asistente en cualquier página dedicada usando el shortcode `[chatiapro]` o `[chatiapro height="600px"]`.
 
 == Changelog ==
+
+= 1.0.1 =
+* Actualizado el modelo por defecto de Google Gemini a `gemini-3.5-flash-lite` y añadida opción `gemini-3.8-flash`.
+* Eliminados los modelos obsoletos `gemini-2.0-flash` y `gemini-2.5-flash` (con migración automática en instalaciones previas).
+* Agregado campo editable de modelo personalizado con `<datalist>` sincronizado para ingresar cualquier ID de modelo desde WordPress sin editar código.
+* Verificada la construcción del endpoint `https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent` con limpieza automática del prefijo `models/`.
 
 = 1.0.0 =
 * Lanzamiento inicial completo de ChatIA Pro (motor híbrido RAG + IA, base documental con seed INFANT Perú, auto-indexador WordPress, frontend mobile-first, panel de 5 pestañas y auto-actualizador GitHub).

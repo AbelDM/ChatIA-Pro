@@ -41,9 +41,8 @@ final class AiClient {
 	public static function get_recommended_models(): array {
 		return [
 			'gemini' => [
-				'gemini-2.0-flash'      => 'Gemini 2.0 Flash (Rápido / Capa gratuita)',
-				'gemini-2.5-flash'      => 'Gemini 2.5 Flash (Equilibrado)',
-				'gemini-2.0-flash-lite' => 'Gemini 2.0 Flash-Lite (Ultra ligero)',
+				'gemini-3.5-flash-lite' => 'gemini-3.5-flash-lite (Recomendado - Capa gratuita)',
+				'gemini-3.8-flash'      => 'gemini-3.8-flash',
 			],
 			'groq'   => [
 				'llama-3.1-8b-instant'    => 'Llama 3.1 8B Instant (Ultra rápido)',
@@ -83,7 +82,7 @@ final class AiClient {
 		}
 
 		if ( 'gemini' === $provider ) {
-			$model = '' !== $model ? $model : 'gemini-2.0-flash';
+			$model = '' !== $model ? $model : 'gemini-3.5-flash-lite';
 			return $this->call_gemini( $system_prompt, $user_prompt, $api_key, $model, $temperature, $max_tokens );
 		}
 
@@ -199,8 +198,9 @@ final class AiClient {
 		float $temperature,
 		int $max_tokens
 	): array {
-		$safe_model = preg_replace( '/[^a-zA-Z0-9._-]/', '', $model ) ?: 'gemini-2.0-flash';
-		$url        = self::GEMINI_BASE_URL . rawurlencode( $safe_model ) . ':generateContent';
+		$clean_model = (string) preg_replace( '#^models/#i', '', trim( $model ) );
+		$safe_model  = preg_replace( '/[^a-zA-Z0-9._-]/', '', $clean_model ) ?: 'gemini-3.5-flash-lite';
+		$url         = self::GEMINI_BASE_URL . rawurlencode( $safe_model ) . ':generateContent';
 
 		$body = [
 			'systemInstruction' => [

@@ -80,6 +80,16 @@ final class Activator {
 			self::init_default_options();
 			update_option( 'ciap_db_version', CIAP_DB_VERSION, false );
 		}
+
+		// Migrar modelos Gemini obsoletos (que devuelven 404 en Google AI Studio) a gemini-3.5-flash-lite.
+		$settings = get_option( 'ciap_settings', null );
+		if ( is_array( $settings ) && isset( $settings['ai_model'] ) ) {
+			$obsolete_models = [ 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.0-flash-lite' ];
+			if ( in_array( (string) $settings['ai_model'], $obsolete_models, true ) ) {
+				$settings['ai_model'] = 'gemini-3.5-flash-lite';
+				update_option( 'ciap_settings', $settings, false );
+			}
+		}
 	}
 
 	/**
@@ -242,7 +252,7 @@ final class Activator {
 			'engine_mode'            => 'local',
 			'ai_provider'            => 'gemini',
 			'api_key_encrypted'      => '',
-			'ai_model'               => 'gemini-2.0-flash',
+			'ai_model'               => 'gemini-3.5-flash-lite',
 			'custom_endpoint'        => '',
 			'temperature'            => 0.2,
 			'max_tokens'             => 750,

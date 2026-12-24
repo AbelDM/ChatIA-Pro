@@ -116,7 +116,7 @@ final class Orchestrator {
 				[
 					'provider'        => $provider,
 					'api_key'         => $api_key,
-					'model'           => (string) ( $settings['ai_model'] ?? 'gemini-2.0-flash' ),
+					'model'           => (string) ( $settings['ai_model'] ?? 'gemini-3.5-flash-lite' ),
 					'custom_endpoint' => (string) ( $settings['custom_endpoint'] ?? '' ),
 					'temperature'     => (float) ( $settings['temperature'] ?? 0.2 ),
 					'max_tokens'      => (int) ( $settings['max_tokens'] ?? 750 ),
