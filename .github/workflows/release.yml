@@ -1,0 +1,40 @@
+name: Publicar Release de ChatIA Pro
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código fuente
+        uses: actions/checkout@v4
+
+      - name: Extraer versión del tag
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Empaquetar ZIP instalable de WordPress
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          STAGE="build/chatiapro"
+          mkdir -p "${STAGE}"
+          cp chatiapro.php uninstall.php readme.txt "${STAGE}/"
+          cp -R includes assets data "${STAGE}/"
+          (cd build && zip -r "../chatiapro-${VERSION}.zip" chatiapro)
+
+      - name: Crear GitHub Release con el ZIP adjunto
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "ChatIA Pro v${{ steps.meta.outputs.version }}"
+          generate_release_notes: true
+          files: "chatiapro-${{ steps.meta.outputs.version }}.zip"

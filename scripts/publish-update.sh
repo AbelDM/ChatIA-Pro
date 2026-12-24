@@ -68,3 +68,12 @@ EOF
 
 echo "Paquete generado: ${TARGET_DIR}/${ZIP_NAME}"
 echo "Manifiesto actualizado: ${TARGET_DIR}/info.json"
+
+if [[ "${2:-}" == "--release" ]] && command -v gh >/dev/null 2>&1; then
+	TAG="v${VERSION}"
+	echo "Creando GitHub Release ${TAG} en AbelDM/ChatIA-Pro..."
+	gh release create "${TAG}" "${TARGET_DIR}/${ZIP_NAME}" \
+		-R AbelDM/ChatIA-Pro \
+		--title "ChatIA Pro ${TAG}" \
+		--generate-notes
+fi
