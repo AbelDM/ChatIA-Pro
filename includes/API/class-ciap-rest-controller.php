@@ -92,30 +92,81 @@ final class RestController {
 	}
 
 	/**
-	 * Verifica el nonce de seguridad enviado por el frontend.
+	 * Verifica que las peticiones públicas con cabecera Origin/Referer provengan del mismo dominio.
 	 *
-	 * Permite consultas de visitantes no autenticados siempre que incluyan un nonce válido
-	 * generado por WordPress (`ciap_chat_nonce` o `wp_rest`).
+	 * Compatible con caché de página y visitantes no logueados (no depende de wp_nonce).
+	 * La protección contra spam y abuso se refuerza con el campo honeypot y el RateLimiter por IP hasheada.
 	 *
 	 * @param \WP_REST_Request $request Petición REST.
 	 * @return bool|\WP_Error
 	 */
 	public function check_permission( \WP_REST_Request $request ): bool|\WP_Error {
-		$ciap_nonce = (string) $request->get_header( 'x_ciap_nonce' );
-		if ( '' !== $ciap_nonce && false !== wp_verify_nonce( $ciap_nonce, 'ciap_chat_nonce' ) ) {
+		$origin  = trim( (string) $request->get_header( 'origin' ) );
+		$referer = trim( (string) $request->get_header( 'referer' ) );
+
+		// Si el navegador/proxy omite Origin y Referer (p. ej. Referrer-Policy: no-referrer), permitir y delegar a honeypot + RateLimiter.
+		if ( '' === $origin && '' === $referer ) {
 			return true;
 		}
 
-		$wp_nonce = (string) $request->get_header( 'x_wp_nonce' );
-		if ( '' !== $wp_nonce && false !== wp_verify_nonce( $wp_nonce, 'wp_rest' ) ) {
+		$allowed_hosts = $this->get_allowed_hosts();
+		$candidate_url = '' !== $origin ? $origin : $referer;
+		$candidate_host = $this->normalize_host( (string) wp_parse_url( $candidate_url, PHP_URL_HOST ) );
+
+		if ( '' !== $candidate_host && in_array( $candidate_host, $allowed_hosts, true ) ) {
 			return true;
 		}
 
 		return new \WP_Error(
-			'ciap_invalid_nonce',
-			__( 'Tu sesión de consulta expiró. Por favor recarga la página e inténtalo nuevamente.', 'chatiapro' ),
+			'ciap_forbidden_origin',
+			__( 'Solicitud no autorizada desde un origen externo.', 'chatiapro' ),
 			[ 'status' => 403 ]
 		);
+	}
+
+	/**
+	 * Devuelve los hosts permitidos derivados de home_url() y site_url().
+	 *
+	 * @return array<int, string>
+	 */
+	private function get_allowed_hosts(): array {
+		$hosts = array_filter(
+			[
+				$this->normalize_host( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),
+				$this->normalize_host( (string) wp_parse_url( site_url(), PHP_URL_HOST ) ),
+			]
+		);
+
+		$extra = apply_filters( 'ciap_allowed_origins', [] );
+		if ( is_array( $extra ) ) {
+			foreach ( $extra as $item ) {
+				$raw  = (string) $item;
+				$host = str_contains( $raw, '://' )
+					? (string) wp_parse_url( $raw, PHP_URL_HOST )
+					: $raw;
+				$norm = $this->normalize_host( $host );
+				if ( '' !== $norm ) {
+					$hosts[] = $norm;
+				}
+			}
+		}
+
+		return array_values( array_unique( $hosts ) );
+	}
+
+	/**
+	 * Normaliza un nombre de host en minúsculas sin prefijo www.
+	 *
+	 * @param string $host Nombre de host.
+	 * @return string
+	 */
+	private function normalize_host( string $host ): string {
+		$host = strtolower( trim( $host ) );
+		if ( str_starts_with( $host, 'www.' ) ) {
+			$host = substr( $host, 4 );
+		}
+
+		return $host;
 	}
 
 	/**

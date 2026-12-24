@@ -103,7 +103,6 @@ final class Widget {
 			'ciapConfig',
 			[
 				'restUrl'           => esc_url_raw( rest_url( RestController::REST_NAMESPACE . RestController::CHAT_ROUTE ) ),
-				'nonce'             => wp_create_nonce( 'ciap_chat_nonce' ),
 				'assistantName'     => (string) $settings['assistant_name'],
 				'assistantSubtitle' => (string) $settings['assistant_subtitle'],
 				'welcomeMessage'    => (string) $settings['welcome_message'],

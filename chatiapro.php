@@ -3,7 +3,7 @@
  * Plugin Name:       ChatIA Pro
  * Plugin URI:        https://github.com/AbelDM/ChatIA-Pro
  * Description:       Asistente inteligente híbrido (RAG local + IA gratuita) para resolver consultas sobre INFANT Perú, normativa nacional e internacional de infancia y adolescencia, proyectos de ley, dictámenes, investigaciones, tesis y contenido público de WordPress.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Abel Daza
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Constantes globales del plugin.
  */
-define( 'CIAP_VERSION', '1.0.1' );
+define( 'CIAP_VERSION', '1.0.2' );
 define( 'CIAP_DB_VERSION', '1.0.0' );
 define( 'CIAP_MIN_PHP', '8.1' );
 define( 'CIAP_MIN_WP', '6.4' );

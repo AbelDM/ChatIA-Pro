@@ -301,10 +301,11 @@
 			try {
 				const response = await fetch(cfg.restUrl, {
 					method: 'POST',
-					credentials: 'same-origin',
+					credentials: 'omit',
 					headers: {
 						'Content-Type': 'application/json',
-						'X-CIAP-Nonce': cfg.nonce || '',
+						'Accept': 'application/json',
+						'X-Requested-With': 'XMLHttpRequest',
 					},
 					body: JSON.stringify({
 						question: clean,

@@ -4,7 +4,7 @@ Tags: chatbot, ai, rag, gemini, groq, wordpress search, legal repository, infant
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,11 @@ Asistente inteligente híbrido (RAG local en español + IA con capa gratuita) pa
 4. Opcionalmente, inserta el asistente en cualquier página dedicada usando el shortcode `[chatiapro]` o `[chatiapro height="600px"]`.
 
 == Changelog ==
+
+= 1.0.2 =
+* Corregido el error "Tu sesión de consulta expiró" para visitantes no logueados y páginas cacheadas eliminando la dependencia de `wp_nonce` en el endpoint público `/wp-json/ciap/v1/chat`.
+* Añadida validación de cabeceras `Origin`/`Referer` del mismo dominio (`home_url()` / `site_url()`) junto con el campo honeypot anti-spam y el Rate Limiter por IP hasheada.
+* Mantenidos intactos `wp_nonce` y `current_user_can('manage_options')` en todas las acciones administrativas y AJAX del panel.
 
 = 1.0.1 =
 * Actualizado el modelo por defecto de Google Gemini a `gemini-3.5-flash-lite` y añadida opción `gemini-3.8-flash`.
